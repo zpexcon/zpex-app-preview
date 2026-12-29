@@ -48,7 +48,7 @@ select.pick{font-weight:600;margin:0}
 .stp{display:flex;align-items:center;gap:6px}.stp button{width:44px;height:44px;border:1px solid var(--a);color:var(--d);border-radius:8px;text-align:center;font-size:20px;font-weight:700;background:#fff}.stp b{min-width:34px;text-align:center;font-size:17px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.chip{border:1px solid #c3cad0;border-radius:22px;background:#fff;padding:0 14px;min-height:40px;font-weight:600;font-size:14px}.chip.on{background:var(--d);border-color:var(--d);color:#fff}
 .lnk{color:var(--d);font-weight:700;font-size:14px;margin-left:auto;min-height:32px}
-.mn{position:absolute;top:56px;right:0;width:min(360px,100%);background:#fff;border:1px solid #c8c8c8;box-shadow:0 6px 18px #0003;z-index:20}.mn button{display:flex;width:100%;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #e6e9ec}.mn button:hover{background:#f7f8f9}.mn img{width:52px;height:52px;flex:none;border-radius:11px;box-shadow:0 0 0 1px #d6dbdf}.mn div{flex:1}
+.ics{display:flex;margin-right:-8px}.ic{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px}.ic img{width:34px;height:34px;border-radius:8px;box-shadow:0 0 0 2px #fff}.ic:hover{background:#ffffff33}
 .veil{position:absolute;inset:0;z-index:15}.dim{background:#0006;display:flex;align-items:center;justify-content:center;padding:18px;z-index:30}
 .mod{background:#fff;border-radius:10px;padding:18px;width:min(400px,100%);max-height:100%;overflow:auto;box-shadow:0 8px 30px #0005}
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;background:#23262b;color:#fff;border-radius:8px;padding:11px 16px;font-size:14px;z-index:40;width:max-content;max-width:calc(100% - 32px)}
@@ -75,7 +75,7 @@ const TRADES=['Framing','Drywall','Painting'];
 const siteN=s=>L(s+' 현장','Site '+s);
 const dt=(m,d)=>L(m+'월 '+d+'일',['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+d);
 const ppl=n=>L(n+'명',String(n)),eqn=n=>L(n+'대',String(n));
-function init(o){return Object.assign({lang:'ko',view:'',app:'F',page:null,hist:[],menu:false,modal:null,toast:'',role:'ceo',site:'B',per:'all',pan:'ppl',pf:'ing',ps:'',pq:'',psel:'MC-2612-14',cs:'all',cq:'',csel:'CO-A-M-26-006',form:null,err:'',nextMC:15,nextCO:10,
+function init(o){return Object.assign({lang:'ko',view:'',app:'F',page:null,hist:[],modal:null,toast:'',role:'ceo',site:'B',per:'all',pan:'ppl',pf:'ing',ps:'',pq:'',psel:'MC-2612-14',cs:'all',cq:'',csel:'CO-A-M-26-006',form:null,err:'',nextMC:15,nextCO:10,
  sites:{A:{tr:null,subs:[],eq:6,rep:0,ret:1,y:null,st:''},B:{tr:[4,2,0],subs:[[SUBA,8],[SUBB,4]],eq:9,rep:1,ret:2,y:17,st:'draft',txt:'2층 칸막이 스터드 설치'},C:{tr:null,subs:[],eq:3,rep:0,ret:0,y:11,st:''}},
  late:[{s:'B',d:17,st:'none'},{s:'B',d:21,st:'draft'},{s:'A',d:22,st:'none'}],
  dsr:[{s:'B',d:22,p:17,e:9},{s:'B',d:18,p:18,e:8},{s:'B',d:16,p:18,e:8},{s:'A',d:21,p:14,e:6},{s:'A',d:18,p:13,e:6},{s:'C',d:22,p:11,e:3,inc:1,txt:['자재 정리 중 손가락을 긁힘. 현장에서 처치함','Finger scratched while sorting material. Treated on site']},{s:'C',d:21,p:10,e:3}],
@@ -242,26 +242,25 @@ function render(){
  const pg=S.page?PG[S.page[0]](...S.page.slice(1)):null,key=S.app+JSON.stringify(S.page)+p+S.role;
  document.getElementById('bar').innerHTML=`<span class="nt"><b>${L('미리보기용입니다. 실제 제작 시 달라질 수 있습니다.','Preview only. The final app may differ.')}</b> <span>${small()?L('숫자는 예시입니다.','Sample data.'):L('이름과 숫자는 모두 예시이고, 저장되거나 발송되지 않습니다.','All names and numbers are examples. Nothing is saved or sent.')}</span></span><span class="sp"></span>${small()?'':`<span class="grp"><button class="${p?'':'on'}" aria-pressed="${!p}" ${A('view','pc')}>PC</button><button class="${p?'on':''}" aria-pressed="${p}" ${A('view','phone')}>${L('휴대폰','Phone')}</button></span>`}<span class="grp"><select data-s="role" aria-label="${L('보는 사람','Viewing as')}">${[['ceo',L('대표로 보기','View as CEO')],['om',L('검토자(OM)로 보기','View as OM')],['wr',L('사무실 작성자로 보기','View as office staff')]].map(x=>`<option value="${x[0]}" ${x[0]===S.role?'selected':''}>${x[1]}</option>`).join('')}</select></span><button ${A('reset')}>${L('처음부터','Reset')}</button>`;
  const ti=pg&&p?pg[0]:(S.app==='A'&&!p?'ZPEX Admin':T(a.n));
- const top=`<div class="top">${pg&&p?`<button class="bk" ${A('back')} aria-label="${L('뒤로','Back')}">←</button>`:''}<span class="ti">${ti}</span><button class="tb" ${A('lang')}>${S.lang==='ko'?'EN':'한국어'}</button><button class="tb ${S.menu?'on':''}" ${A('menu')} aria-expanded="${S.menu}">${L('앱','Apps')} ▾</button></div>`;
- const menu=S.menu?`<div class="veil" ${A('menu')}></div><div class="mn">${Object.keys(APPS).filter(k=>k!==S.app).map(k=>`<button ${A('app',k)}><img src="${APPS[k].i}" alt="" width="52" height="52"><div><b>${T(APPS[k].n)}</b><br><span class="m">${T(APPS[k].s)}</span></div><span class="m">›</span></button>`).join('')}</div>`:'';
+ const top=`<div class="top">${pg&&p?`<button class="bk" ${A('back')} aria-label="${L('뒤로','Back')}">←</button>`:''}<span class="ti">${ti}</span><button class="tb" ${A('lang')}>${S.lang==='ko'?'EN':'한국어'}</button>${pg&&p?'':`<span class="ics">${Object.keys(APPS).filter(k=>k!==S.app).map(k=>`<button class="ic" ${A('app',k)} aria-label="${T(APPS[k].n)}" title="${T(APPS[k].n)}"><img src="${APPS[k].i}" alt=""></button>`).join('')}</span>`}</div>`;
  let body;const home={F:homeF,P:homeP,C:homeC,A:homeA}[S.app];
  if(p)body=pg?pg[1]:home();
  else if(pg)body=`<div class="pcb two"><div class="nav">${nav()}</div><div class="mid"><div class="nar"><div class="sec" style="font-size:20px"><button class="lnk" style="margin:0;font-size:15px" ${A('back')}>← ${L('뒤로','Back')}</button><span>${pg[0]}</span></div>${pg[1]}</div></div></div>`;
  else{const m=home();let mid=m,side='';if(S.app==='A'){mid=m.mid;side=m.side}else if(S.app==='F')side=panel(S.pan);else if(S.app==='P')side=detR(getR(S.psel));else side=detC(getC(S.csel));body=`<div class="pcb ${side?'':'two'}"><div class="nav">${nav()}</div><div class="mid">${mid}</div>${side?`<div class="side">${side}</div>`:''}</div>`}
  const st=document.getElementById('stage');st.className='stage'+(p&&!small()?' framed':'');
- st.innerHTML=`<div class="dev ${p?'phone':'pc'}">${top}<div class="scr" id="scr">${body}</div>${menu}${modal()}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}</div>`;
+ st.innerHTML=`<div class="dev ${p?'phone':'pc'}">${top}<div class="scr" id="scr">${body}</div>${modal()}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}</div>`;
  if(key===lastKey)document.getElementById('scr').scrollTop=old;lastKey=key;
  if(keep){const e=document.getElementById(keep[0]);if(e){e.focus();try{e.setSelectionRange(keep[1],keep[1])}catch(_){}}}
 }
 let tt;function say(k,e){S.toast=L(k,e);clearTimeout(tt);tt=setTimeout(()=>{S.toast='';render()},2600)}
-function go(app,page){S.hist.push([S.app,S.page,S.form]);S.app=app;S.page=page;S.err='';S.menu=false;try{history.pushState({n:S.hist.length},'')}catch(_){}}
-function pop(){const x=S.hist.pop();S.menu=false;S.modal=null;S.err='';if(x){S.app=x[0];S.page=x[1];S.form=x[2]}else S.page=null}
+function go(app,page){S.hist.push([S.app,S.page,S.form]);S.app=app;S.page=page;S.err='';try{history.pushState({n:S.hist.length},'')}catch(_){}}
+function pop(){const x=S.hist.pop();S.modal=null;S.err='';if(x){S.app=x[0];S.page=x[1];S.form=x[2]}else S.page=null}
 function toHome(app){S.hist=[];S.app=app;S.page=null;S.err='';S.form=null}
 addEventListener('popstate',()=>{pop();render()});
 const need=(k,e)=>{S.err=L(k,e)};
 const ACT={
- menu(){S.menu=!S.menu},lang(){S.lang=S.lang==='ko'?'en':'ko'},view(v){S.view=v},reset(){S=init({lang:S.lang,view:S.view,role:S.role});say('처음 상태로 돌렸습니다','Back to the start')},
- app(k){S.menu=false;S.hist.push([S.app,S.page,S.form]);S.app=k;S.page=null;S.err='';try{history.pushState({},'')}catch(_){}},
+ lang(){S.lang=S.lang==='ko'?'en':'ko'},view(v){S.view=v},reset(){S=init({lang:S.lang,view:S.view,role:S.role});say('처음 상태로 돌렸습니다','Back to the start')},
+ app(k){S.hist.push([S.app,S.page,S.form]);S.app=k;S.page=null;S.err='';try{history.pushState({},'')}catch(_){}},
  home(){toHome(S.app);if(S.app==='P'){S.pf='ing';S.pq='';S.ps=''}},back(){pop()},close(){S.modal=null},
  file(){say('맛보기에는 파일이 들어 있지 않습니다','Files are not included in the sample')},
  pan(k){if(ph())go('F',[k]);else S.pan=k},per(k){S.per=k},pf(k){S.pf=k;S.pq='';S.page=null;const l=rList();if(l.length&&!ph())S.psel=l[0].id},ps(k){S.ps=k||'';S.page=null;const l=rList();if(l.length&&!ph())S.psel=l[0].id},
@@ -303,7 +302,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.f!=null)S.form[d.f]=e.target.value;else if(d.i){const [i,j]=d.i.split('|');S.form.it[i][j]=e.target.value;const t=document.getElementById('tot');if(t)t.textContent=usd2(tot())}else if(d.q&&!e.isComposing){S[d.q]=e.target.value;render()}});
 document.addEventListener('compositionend',e=>{const d=e.target.dataset;if(d.q){S[d.q]=e.target.value;render()}});
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d.s){S[d.s]=e.target.value;render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.menu||S.modal)){S.menu=false;S.modal=null;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){S.modal=null;render()}});
 let lastSmall=small();addEventListener('resize',()=>{if(small()!==lastSmall){lastSmall=small();render()}});
 render();
 </script>
