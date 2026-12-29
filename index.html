@@ -75,7 +75,7 @@ const TRADES=['Framing','Drywall','Painting'];
 const siteN=s=>L(s+' 현장','Site '+s);
 const dt=(m,d)=>L(m+'월 '+d+'일',['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+d);
 const ppl=n=>L(n+'명',String(n)),eqn=n=>L(n+'대',String(n));
-function init(o){return Object.assign({lang:'ko',view:'',app:'F',page:null,hist:[],menu:false,modal:null,toast:'',role:'ceo',site:'B',per:'all',pan:'ppl',pf:'ing',pq:'',psel:'MC-2612-14',cs:'all',cq:'',csel:'CO-A-M-26-006',form:null,err:'',nextMC:15,nextCO:10,
+function init(o){return Object.assign({lang:'ko',view:'',app:'F',page:null,hist:[],menu:false,modal:null,toast:'',role:'ceo',site:'B',per:'all',pan:'ppl',pf:'ing',ps:'',pq:'',psel:'MC-2612-14',cs:'all',cq:'',csel:'CO-A-M-26-006',form:null,err:'',nextMC:15,nextCO:10,
  sites:{A:{tr:null,subs:[],eq:6,rep:0,ret:1,y:null,st:''},B:{tr:[4,2,0],subs:[[SUBA,8],[SUBB,4]],eq:9,rep:1,ret:2,y:17,st:'draft',txt:'2층 칸막이 스터드 설치'},C:{tr:null,subs:[],eq:3,rep:0,ret:0,y:11,st:''}},
  late:[{s:'B',d:17,st:'none'},{s:'B',d:21,st:'draft'},{s:'A',d:22,st:'none'}],
  dsr:[{s:'B',d:22,p:17,e:9},{s:'B',d:18,p:18,e:8},{s:'B',d:16,p:18,e:8},{s:'A',d:21,p:14,e:6},{s:'A',d:18,p:13,e:6},{s:'C',d:22,p:11,e:3,inc:1,txt:['자재 정리 중 손가락을 긁힘. 현장에서 처치함','Finger scratched while sorting material. Treated on site']},{s:'C',d:21,p:10,e:3}],
@@ -147,16 +147,18 @@ const segR=r=>{const n=SR();return seg(n,curR(r),r.st==='rej'?L('반려','Return
 const noR=r=>r.id.startsWith('DRAFT')?L('번호 없음','No number yet'):r.id;
 const getR=id=>S.R.find(r=>r.id===id),getC=id=>S.C.find(c=>c.id===id);
 function rList(){const m={ing:r=>r.st==='om'||r.st==='ceo',rej:r=>r.st==='rej',draft:r=>r.st==='draft',done:r=>r.st==='done',all:()=>1}[S.pf],q=S.pq.trim().toLowerCase();
- return S.R.filter(r=>q?[noR(r),...[r.n,r.v].flat(),siteN(r.s),...r.it.flatMap(i=>i[0])].join(' ').toLowerCase().includes(q):m(r)).sort((a,b)=>a.id<b.id?1:-1)}
+ return S.R.filter(r=>q?[noR(r),...[r.n,r.v].flat(),siteN(r.s),...r.it.flatMap(i=>i[0])].join(' ').toLowerCase().includes(q):m(r)&&(!S.ps||r.s===S.ps)).sort((a,b)=>a.id<b.id?1:-1)}
 const cntR=k=>S.R.filter(r=>k==='ing'?r.st==='om'||r.st==='ceo':r.st===k).length;
 const PF=()=>[['ing',L('진행 중','In progress')],['rej',L('반려','Returned')],['draft',L('작성 중','Drafts')],['done',L('완료','Done')]];
+function siteChips(){if(S.pq)return'';const c={};const k=S.ps;S.ps='';rList().forEach(r=>c[r.s]=(c[r.s]||0)+1);S.ps=k;if(k)c[k]=c[k]||0;const a=Object.keys(c).sort();if(a.length<2&&!k)return'';
+ return `<div class="chips">${[['',L('전체','All'),sum(Object.values(c))],...a.map(x=>[x,siteN(x),c[x]])].map(x=>`<button class="chip ${k===x[0]?'on':''}" ${A('ps',x[0])}>${x[1]} ${x[2]}</button>`).join('')}</div>`}
 function rTodo(){return S.R.filter(r=>r.st==='rej'||r.st==='draft').map(r=>todo(T(r.n),usd(amtR(r)),noR(r)+' · '+siteN(r.s),r.st==='rej'?L('반려: 단가 재확인 필요','Returned: check unit price'):L('작성 중 · 저장됨','Draft · saved'),r.st==='rej'?'r':'k',btn(r.st==='rej'?L('고치기','Fix'):L('이어 쓰기','Continue'),A('editR',r.id),'s'+(r.st==='rej'?'':' w'))))}
 function homeP(){const o=rTodo(),l=rList(),g='style="grid-template-columns:104px 1fr 76px 74px minmax(250px,1.6fr)"';
  const td=sec(L('내 할 일','My tasks'),'',o.length||null)+(o.length?grid(o.join('')):empty(L('밀린 일이 없습니다','Nothing overdue')));
  const s=srch('pq',S.pq,L('문서번호, 품목, 업체, 현장','Number, item, vendor, site')),none=empty(L('맞는 품의가 없습니다','No matching requests'));
  const ti=S.pq?L('찾은 품의','Search results'):L('내 품의, ','My requests, ')+(PF().find(x=>x[0]===S.pf)[1]);
- if(ph())return td+sec(L('새 품의','New request'))+`<div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">${btn(L('+ 자재비 품의','+ Material request'),A('newR'))}${btn(L('노무비','Labor'),A('labor'),'w')}</div>`+sec(L('내 품의','My requests'))+s+'<div style="height:10px"></div>'+`<div class="chips">${PF().map(x=>`<button class="chip ${S.pf===x[0]&&!S.pq?'on':''}" ${A('pf',x[0])}>${x[1]} ${cntR(x[0])}</button>`).join('')}</div>`+(l.length?`<div class="stk">${l.map(r=>`<button class="card" ${A('selR',r.id)}><span class="t"><span>${T(r.n)}</span><span class="n">${usd(amtR(r))}</span></span><span class="m">${noR(r)} · ${siteN(r.s)}</span>${segR(r)}</button>`).join('')}</div>`:none);
- return td+`<div class="sec" style="flex-wrap:wrap"><span>${ti} ${l.length}</span><span style="margin-left:auto;width:min(290px,100%)">${s}</span></div>`+(l.length?`<div class="card tw"><div class="tr h" ${g}><span>${L('문서번호','Number')}</span><span>${L('품목','Item')}</span><span>${L('현장','Site')}</span><span>${L('금액','Amount')}</span><span>${L('진행 단계','Progress')}</span></div>${l.map(r=>`<button class="tr ${S.psel===r.id?'sel':''}" ${g} ${A('selR',r.id)}><span class="n">${noR(r)}</span><b>${T(r.n)}</b><span>${siteN(r.s)}</span><b class="n">${usd(amtR(r))}</b>${segR(r)}</button>`).join('')}</div>`:none)}
+ if(ph())return td+sec(L('새 품의','New request'))+`<div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">${btn(L('+ 자재비 품의','+ Material request'),A('newR'))}${btn(L('노무비','Labor'),A('labor'),'w')}</div>`+sec(L('내 품의','My requests'))+s+'<div style="height:10px"></div>'+siteChips()+`<div class="chips">${PF().map(x=>`<button class="chip ${S.pf===x[0]&&!S.pq?'on':''}" ${A('pf',x[0])}>${x[1]} ${cntR(x[0])}</button>`).join('')}</div>`+(l.length?`<div class="stk">${l.map(r=>`<button class="card" ${A('selR',r.id)}><span class="t"><span>${T(r.n)}</span><span class="n">${usd(amtR(r))}</span></span><span class="m">${noR(r)} · ${siteN(r.s)}</span>${segR(r)}</button>`).join('')}</div>`:none);
+ return td+`<div class="sec" style="flex-wrap:wrap"><span>${ti} ${l.length}</span><span style="margin-left:auto;width:min(290px,100%)">${s}</span></div>`+siteChips()+(l.length?`<div class="card tw"><div class="tr h" ${g}><span>${L('문서번호','Number')}</span><span>${L('품목','Item')}</span><span>${L('현장','Site')}</span><span>${L('금액','Amount')}</span><span>${L('진행 단계','Progress')}</span></div>${l.map(r=>`<button class="tr ${S.psel===r.id?'sel':''}" ${g} ${A('selR',r.id)}><span class="n">${noR(r)}</span><b>${T(r.n)}</b><span>${siteN(r.s)}</span><b class="n">${usd(amtR(r))}</b>${segR(r)}</button>`).join('')}</div>`:none)}
 const card=(kind,x)=>(x.st==='om'&&S.role==='om'||x.st==='ceo'&&S.role==='ceo')?btn(L('승인 카드 보기','Show approval card'),A('card',kind,x.id))+`<div class="m" style="margin:6px 0 10px">${L('실제로는 Teams·Outlook으로 오는 카드에서 승인합니다.','In real use you approve on the card sent to Teams or Outlook.')}</div>`:'';
 function detR(r){if(!r)return '';const w=ph()?lst:x=>x,p=pillR(r),n=SR(),c=curR(r);
  const head=`<div class="t"><span class="m">${noR(r)} · ${siteN(r.s)}</span>${pill(p[0]+(r.days?' · '+day(r.days):''),p[1])}</div><div style="font-weight:700;font-size:18px;margin-top:8px">${T(r.n)}</div><div class="big">${usd2(amtR(r))}</div>`;
@@ -260,9 +262,9 @@ const need=(k,e)=>{S.err=L(k,e)};
 const ACT={
  menu(){S.menu=!S.menu},lang(){S.lang=S.lang==='ko'?'en':'ko'},view(v){S.view=v},reset(){S=init({lang:S.lang,view:S.view,role:S.role});say('처음 상태로 돌렸습니다','Back to the start')},
  app(k){S.menu=false;S.hist.push([S.app,S.page,S.form]);S.app=k;S.page=null;S.err='';try{history.pushState({},'')}catch(_){}},
- home(){toHome(S.app);if(S.app==='P'){S.pf='ing';S.pq=''}},back(){pop()},close(){S.modal=null},
+ home(){toHome(S.app);if(S.app==='P'){S.pf='ing';S.pq='';S.ps=''}},back(){pop()},close(){S.modal=null},
  file(){say('맛보기에는 파일이 들어 있지 않습니다','Files are not included in the sample')},
- pan(k){if(ph())go('F',[k]);else S.pan=k},per(k){S.per=k},pf(k){S.pf=k;S.pq='';S.page=null;const l=rList();if(l.length&&!ph())S.psel=l[0].id},
+ pan(k){if(ph())go('F',[k]);else S.pan=k},per(k){S.per=k},pf(k){S.pf=k;S.pq='';S.page=null;const l=rList();if(l.length&&!ph())S.psel=l[0].id},ps(k){S.ps=k||'';S.page=null;const l=rList();if(l.length&&!ph())S.psel=l[0].id},
  page(k,...r){if(['subin','eqin','matin'].includes(k)){go(S.app,[k]);S.form={co:'0',num:1,name:'',qty:''}}else go(S.app,[k,...r])},
  goField(s){go('F',null);S.site=s},labor(){go('A',['stub',L('노무비 품의','Labor request')])},
  today(){const s=S.sites[S.site];if(s.st==='done')go('F',['dsrv',S.site,'23']);else ACT.dsr(S.site,23)},
@@ -287,7 +289,7 @@ const ACT={
   let r=getR(f.id);if(!r){r={id:'DRAFT-'+Date.now(),due:5};S.R.push(r)}
   Object.assign(r,{n:f.n.trim(),s:f.s,it:f.it.map(x=>[x[0],+x[1]||0,+x[2]||0]),v:f.v.trim()||'-',pay:f.pay,days:0});
   if(sub){r.st='om';if(r.id.startsWith('DRAFT'))r.id='MC-2612-'+S.nextMC++}else if(r.st!=='rej')r.st='draft';
-  toHome('P');S.pq='';S.pf='ing';if(sub)S.psel=r.id;say(sub?r.id+' 결재를 요청했습니다':'임시저장했습니다',sub?r.id+' sent for approval':'Draft saved')},
+  toHome('P');S.pq='';S.ps='';S.pf='ing';if(sub)S.psel=r.id;say(sub?r.id+' 결재를 요청했습니다':'임시저장했습니다',sub?r.id+' sent for approval':'Draft saved')},
  selC(id,pg){if(ph()||pg)go('C',['cdet',id]);else S.csel=id},openC(id){go('C',['cdet',id])},
  newC(){go('C',['cform']);S.form={s:'A',t:'FR',n:''}},
  cSave(){const f=S.form;if(!f.n.trim())return need('내용을 넣어 주십시오','Enter a title');const id=`CO-${f.s}-${f.t}-26-${String(S.nextCO++).padStart(3,'0')}`;S.C.push({id,n:f.n.trim(),s:f.s,t:f.t,amt:0,st:'req',days:0,imp:0,att:['없음','None']});toHome('C');S.cs='all';S.cq='';S.csel=id;say(id+' 요청을 보냈습니다 (예시)',id+' request sent (sample)')},
